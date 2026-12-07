@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.devtools.ksp") version "2.2.10-2.0.2"
+
+    // Plugin de Firebase
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -60,4 +63,13 @@ dependencies {
 
     // PICASSO / IMAGENES
     implementation("com.squareup.picasso:picasso:2.71828")
+
+    // FIREBASE
+    implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
+
+    // Autenticación de usuarios
+    implementation("com.google.firebase:firebase-auth")
+
+    // Base de datos en la nube
+    implementation("com.google.firebase:firebase-firestore")
 }
