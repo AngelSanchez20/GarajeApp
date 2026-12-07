@@ -19,6 +19,8 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -88,9 +90,64 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // 1. Control de sesión: Si no hay usuario autenticado, redirigir a LoginActivity
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        if (currentUser == null) {
+            val intent = Intent(this, LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_main)
 
-        // Inicializamos el servicio de localización de Google
+        // 2. Saludo de usuario y cierre de sesión
+        val tvSaludoUsuario = findViewById<TextView>(R.id.tvSaludoUsuario)
+        val btnCerrarSesion = findViewById<Button>(R.id.btnCerrarSesion)
+
+        val emailUsuario = currentUser.email ?: ""
+        val saludoAlternativo = if (emailUsuario.isNotEmpty()) {
+            "¡Hola, ${emailUsuario.substringBefore('@')}!"
+        } else {
+            "¡Hola, conductor!"
+        }
+
+        tvSaludoUsuario.text = saludoAlternativo
+
+        // Recuperamos el perfil desde Firestore (usuarios/{uid})
+        val uid = currentUser.uid
+        FirebaseFirestore.getInstance().collection("usuarios").document(uid)
+            .get()
+            .addOnSuccessListener { doc ->
+                if (doc.exists()) {
+                    val nombre = doc.getString("nombre")
+                    if (!nombre.isNullOrBlank()) {
+                        tvSaludoUsuario.text = "¡Hola, $nombre!"
+                    } else {
+                        tvSaludoUsuario.text = saludoAlternativo
+                    }
+                } else {
+                    tvSaludoUsuario.text = saludoAlternativo
+                }
+            }
+            .addOnFailureListener {
+                tvSaludoUsuario.text = saludoAlternativo
+            }
+
+        btnCerrarSesion.setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+            Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
+            finish()
+        }
+
+        // 3. Inicializamos el servicio de localización de Google y el resto del formulario
         clienteUbicacion = LocationServices.getFusedLocationProviderClient(this)
 
         val dao = AppDatabase.obtener(this).vehiculoDao()

@@ -20,7 +20,7 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
 
-        <!-- Actividad Principal (Formulario de entrada de coches) -->
+        <!-- Actividad Principal (Formulario de entrada de coches y control de sesión) -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -29,6 +29,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Actividad de Inicio de Sesión (Login) -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
+        <!-- Actividad de Registro de Usuario -->
+        <activity
+            android:name=".RegistroActivity"
+            android:exported="false" />
 
         <!-- Actividad con el RecyclerView del garaje -->
         <activity
